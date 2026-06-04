@@ -2,16 +2,22 @@
     height: 100vh;
     overflow: hidden;
 }
+header {
+    display: flex;
+    justify-content: space-between;
+    background-color: antiquewhite;
+    margin: 20px;
+}
 
 h1 {
     color: rgb(71, 140, 71);
     background-color: aqua;
 }
 
-h2 {
-    color: rgb(213, 18, 18);
-}
+.status {
+    color: red;
 
+}
 
 footer {
     width: 100%;
@@ -20,18 +26,22 @@ footer {
     bottom: 0;
     height: 2rem;
     margin: 2px;
+    background-color: aquamarine;
 }
 
 main {
     display: grid;
-    grid-template-columns: repeat(5, minmax(200px, 1fr));
-    grid-template-rows: repeat(2, minmax(200px, 1fr));
-    
+    grid-template-columns: repeat(5, minmax(150px, 1fr));
+    grid-template-rows: repeat(4, minmax(150px, 1fr));
+    padding: 50px;
     margin-top: 50px;
+    margin: 100px;
     gap: 30px;
     align-content: center;
+    overflow: scroll;
 }
 
 .box {
     border: 1px solid blue;
+    text-align: center;
 }
