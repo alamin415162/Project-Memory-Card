@@ -1,51 +1,40 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import './App.css'
 
-const viewed = [];
-
+// an array containing the ten pokemon to be rendered randomly
 const Pokemons = ["Rattata", "Pidgey", "Zubat", "Caterpie", "Weedle",
   "Magikarp", "Bidoof", "Sentret", "Zigzagoon", "Geodude"]
-
-function Counter({ item }) {
-  const [point, setPoint] = useState(0);
-
-  // if (item in viewed) {
-  //   setPoint(0);
-  // }
-  // else {
-  //   viewed.push(item);
-  //   setPoint(prev => prev + 1);
-  // }
+// a component to show the score board
+function Counter({ point, bestScore = 0}) {
 
   return (
     <div className="status">
       <p><span>Score </span>{point}</p>
-      <p><span>Best Score </span>{viewed.length}</p>
+      <p><span>Best Score </span>{bestScore}</p>
     </div>
   )
 }
-
+// a function that accepts an array and returns an item from it randomly
 function randomPo(list) {
   const index = Math.floor(Math.random() * list.length);
   return list[index]
 }
-
-function Box({ imageUrl, name, setTest }) {
-  return (
-    <div className="box">
-      <img src={imageUrl} alt="pokemon" onClick={() => setTest(prev => prev + 1)} />
-      <p>{name}</p>
-    </div>
-  )
-}
-
-let srcs = 'https://media3.giphy.com/media/v1.Y2lkPWFkNTIyM2M4dnRicDl5eWZscDN2M3NieGM3ZGR6dmxueDFjM2FxODZkeDRjbTN0NiZlcD12MV9naWZzX3RyYW5zbGF0ZSZjdD1n/lh6EKzQdQghw784jvq/giphy.gif';
-let num = 1;
-export default function App() {
+// a component for the image cards
+function Box({ array, setArray }) {
   const [test, setTest] = useState(0);
-  const [image, setImage] = useState(srcs);
+  const [image, setImage] = useState("#");
   const [name, setName] = useState('Pokemon')
+  // thsi handles the click to update the scoreboard
+  const handleClick = (item) => {
 
+    if (array?.includes(item)) {
+      setArray([]);
+      return;
+    }
+    // spread operator is used to keep the original array safe, non-mutating method
+    setArray?.(prevItems => [...prevItems, item])
+  }
+  // this fetch an image of one of the ten pokemon from the pokeomos array list
   useEffect(() => {
     async function fetchGif() {
       const po = randomPo(Pokemons)
@@ -53,30 +42,61 @@ export default function App() {
       const jsonStr = await str.json();
       setName(jsonStr.name)
       setImage(jsonStr.sprites.front_default)
+      // makes sure the render isn't first or because of render, to not fill the array before the game
+      if(test !== 0){
+        handleClick(jsonStr.name)
+      }
+      
     }
     fetchGif()
   }, [test])
 
+  // to render the imageCard after a click, to fetch a new image
+  const interact = () => {
+    setTest(prev => prev + 1)
+  }
+
+  return (
+    <div className="box" onClick={interact}>
+      <img src={image} alt="pokemon" />
+      <p onClick={handleClick}>{name}</p>
+    </div>
+  )
+}
+
+
+export default function App() {
+  const [viewed, setViewed] = useState([])
+
+  // useRef to keep track the best score in the score board
+  const currentViewed = useRef(viewed);
+  const prevViewed = useRef([]);
+  if(viewed !== currentViewed.current){
+    if(prevViewed.current.length < currentViewed.current.length){
+      prevViewed.current = currentViewed.current;
+    }
+    currentViewed.current = viewed;
+  }
+
   return (
     <div className='main-page'>
       <header> <h1>Memory Card Game</h1>
-        <Counter item="image" />
-        <div className="pokemon">
+        <Counter point={viewed.length} bestScore={Math.max(viewed.length,prevViewed.current.length)}/>
 
-          <img src={image} alt="pokemon" onClick={() => setTest(prev => prev + 1)} />
-        </div>
       </header>
       <main>
-        <Box imageUrl={image} name={name} setTest={setTest} />
-        <Box imageUrl={image} />
-        <Box image="image" />
-        <Box image="image" />
-        <Box image="image" />
-        <Box image="image" />
-        <Box image="image" />
-        <Box image="image" />
-        <Box image="image" />
-        <Box image="image" />
+        <Box setArray={setViewed} array={viewed} />
+        <Box setArray={setViewed} array={viewed} />
+        <Box setArray={setViewed} array={viewed} />
+        <Box setArray={setViewed} array={viewed} />
+        <Box setArray={setViewed} array={viewed} />
+        <Box setArray={setViewed} array={viewed} />
+        <Box setArray={setViewed} array={viewed} />
+        <Box setArray={setViewed} array={viewed} />
+        <Box setArray={setViewed} array={viewed} />
+        <Box setArray={setViewed} array={viewed} />
+        
+
       </main>
       <footer>
       </footer>
